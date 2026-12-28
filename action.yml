@@ -1,0 +1,83 @@
+name: 'AppSec Agent Skills Scan'
+description: 'Run deterministic AppSec checks (IAM, SQL RLS, SSRF, JWT, CORS/CSRF, OWASP Node.js/TS) with zero dependencies and optional SARIF output.'
+author: 'Mahdi Karray'
+
+inputs:
+  path:
+    description: 'File or directory path to scan'
+    required: false
+    default: '.'
+  skill:
+    description: 'Optional comma-separated skill slug filter (e.g. ssrf-dns-rebinding-audit,jwt-key-rollover-audit)'
+    required: false
+    default: ''
+  exclude:
+    description: 'Optional comma-separated paths or filenames to skip (e.g. tests,fixtures)'
+    required: false
+    default: ''
+  format:
+    description: 'Output format: text, json, or sarif'
+    required: false
+    default: 'text'
+  severity:
+    description: 'Minimum severity to report: medium, high, or critical'
+    required: false
+    default: 'medium'
+  fail-on:
+    description: 'Fail the action when findings meet or exceed: critical, high, medium, or none'
+    required: false
+    default: 'high'
+  output-file:
+    description: 'Optional file path to write the scan report (e.g. appsec-results.sarif)'
+    required: false
+    default: ''
+
+outputs:
+  findings-count:
+    description: 'Total number of findings reported'
+    value: ${{ steps.scan.outputs.findings-count }}
+  report-path:
+    description: 'Path written when output-file is set'
+    value: ${{ steps.scan.outputs.report-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run AppSec Agent Skills scanner
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_SKILL: ${{ inputs.skill }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_SEVERITY: ${{ inputs.severity }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_OUTPUT_FILE: ${{ inputs.output-file }}
+      run: |
+        ARGS=(scan "$INPUT_PATH" --format "$INPUT_FORMAT" --severity "$INPUT_SEVERITY" --fail-on "$INPUT_FAIL_ON")
+        if [[ -n "$INPUT_SKILL" ]]; then
+          ARGS+=(--skill "$INPUT_SKILL")
+        fi
+        if [[ -n "$INPUT_EXCLUDE" ]]; then
+          ARGS+=(--exclude "$INPUT_EXCLUDE")
+        fi
+        if [[ -n "$INPUT_OUTPUT_FILE" ]]; then
+          ARGS+=(--out "$INPUT_OUTPUT_FILE")
+          echo "report-path=$INPUT_OUTPUT_FILE" >> "$GITHUB_OUTPUT"
+        fi
+        set +e
+        node "${GITHUB_ACTION_PATH}/src/cli.mjs" "${ARGS[@]}"
+        STATUS=$?
+        set -e
+        COUNT_ARGS=(scan "$INPUT_PATH" --format json --severity "$INPUT_SEVERITY" --fail-on none)
+        if [[ -n "$INPUT_SKILL" ]]; then
+          COUNT_ARGS+=(--skill "$INPUT_SKILL")
+        fi
+        if [[ -n "$INPUT_EXCLUDE" ]]; then
+          COUNT_ARGS+=(--exclude "$INPUT_EXCLUDE")
+        fi
+        COUNT_JSON=$(node "${GITHUB_ACTION_PATH}/src/cli.mjs" "${COUNT_ARGS[@]}")
+        COUNT=$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.summary.total);" "$COUNT_JSON")
+        echo "findings-count=$COUNT" >> "$GITHUB_OUTPUT"
+        exit $STATUS

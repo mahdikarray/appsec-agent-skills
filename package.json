@@ -1,0 +1,59 @@
+{
+  "name": "appsec-agent-skills",
+  "version": "1.0.0",
+  "description": "Zero-dependency security audit Agent Skills (SKILL.md), deterministic static verifier CLI (text/JSON/SARIF), stdio MCP server, and GitHub Action for IAM, SQL RLS, SSRF, JWT, CORS/CSRF, and OWASP Node.js/TypeScript.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Mahdi Karray <mahdii.karray@gmail.com> (https://github.com/mahdikarray)",
+  "homepage": "https://github.com/mahdikarray/appsec-agent-skills",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mahdikarray/appsec-agent-skills.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mahdikarray/appsec-agent-skills/issues"
+  },
+  "bin": {
+    "appsec-skills": "./src/cli.mjs",
+    "appsec-agent-skills": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/scanner.mjs",
+    "./rules": "./src/rules.mjs",
+    "./skills": "./src/skills.mjs"
+  },
+  "files": [
+    "src/",
+    "skills/",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "scan:self": "node src/cli.mjs scan src --exclude rules.mjs --format text --fail-on medium",
+    "scan:fixtures": "node src/cli.mjs scan fixtures/patched --format text --fail-on medium",
+    "check": "npm test && npm run scan:self && npm run scan:fixtures"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "agent-skills",
+    "ai-agents",
+    "appsec",
+    "security",
+    "mcp",
+    "model-context-protocol",
+    "owasp",
+    "static-analysis",
+    "sarif",
+    "github-action",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "zero-dependency"
+  ]
+}
