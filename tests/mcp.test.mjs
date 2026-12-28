@@ -44,7 +44,7 @@ test('MCP stdio server handles initialize, tools, resources, and errors', async 
       arguments: {},
     });
     const skills = JSON.parse(listSkillsRes.result.content[0].text);
-    assert.equal(skills.length, 6);
+    assert.equal(skills.length, 7);
 
     const scanRes = await rpc(5, 'tools/call', {
       name: 'scan_code_snippet',
@@ -58,7 +58,7 @@ test('MCP stdio server handles initialize, tools, resources, and errors', async 
     assert.equal(scanPayload.findings[0].ruleId, 'JWT-002');
 
     const resources = await rpc(6, 'resources/list');
-    assert.equal(resources.result.resources.length, 6);
+    assert.equal(resources.result.resources.length, 7);
 
     const readRes = await rpc(7, 'resources/read', {
       uri: 'appsec://skills/iam-escalation-audit',

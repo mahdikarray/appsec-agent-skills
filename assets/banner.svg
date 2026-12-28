@@ -63,6 +63,6 @@
 
   <!-- Footer stats -->
   <text x="202" y="280" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14">
-    6 skills · 29 deterministic rules · SARIF 2.1.0 · Node 20+ · Apache-2.0 · 0 runtime deps
+    7 skills · 34 deterministic rules · SARIF 2.1.0 · Node 20+ · Apache-2.0 · 0 runtime deps
   </text>
 </svg>

@@ -14,7 +14,7 @@
 
 **Installable security-audit Agent Skills (`SKILL.md`) backed by a zero-dependency deterministic static scanner, stdio MCP server, and reusable GitHub Action.**
 
-Most prompt-only AI security checklists cannot prove whether a vulnerability was actually caught or fixed. `appsec-agent-skills` pairs **6 concise, actionable `SKILL.md` playbooks** with **29 deterministic, CWE-mapped rules**, **vulnerable vs. patched regression fixtures**, and **SARIF 2.1.0** output — so AI coding agents and CI pipelines enforce the exact same security bar.
+Most prompt-only AI security checklists cannot prove whether a vulnerability was actually caught or fixed. `appsec-agent-skills` pairs **7 concise, actionable `SKILL.md` playbooks** with **34 deterministic, CWE-mapped rules**, **vulnerable vs. patched regression fixtures**, and **SARIF 2.1.0** output — so AI coding agents and CI pipelines enforce the exact same security bar.
 
 ---
 
@@ -118,6 +118,7 @@ jobs:
 | [`jwt-key-rollover-audit`](./skills/jwt-key-rollover-audit/SKILL.md) | 5 | `CWE-347`, `CWE-798` | `alg: "none"`, `jwt.verify()` missing `algorithms`, `jwt.decode()` misuse, weak secret fallbacks, `ignoreExpiration: true` |
 | [`cors-csrf-cookie-audit`](./skills/cors-csrf-cookie-audit/SKILL.md) | 4 | `CWE-942`, `CWE-614`, `CWE-352` | Reflected `Origin` with `credentials: true`, wildcard + credentials, disabled `httpOnly`/`secure`, `SameSite=None` without `Secure` |
 | [`owasp-node-sec-audit`](./skills/owasp-node-sec-audit/SKILL.md) | 8 | `CWE-78`, `CWE-95`, `CWE-295`, `CWE-338`, `CWE-22`, `CWE-1321`, `CWE-208`, `CWE-1333` | Shell injection, `eval`/`new Function`/`vm`, `rejectUnauthorized: false`, `Math.random` tokens, path traversal, prototype pollution, timing-unsafe secret checks, dynamic `RegExp` |
+| [`agent-skill-supplychain-audit`](./skills/agent-skill-supplychain-audit/SKILL.md) | 5 | `CWE-77`, `CWE-522`, `CWE-94`, `CWE-506` | Prompt-injection/stealth directives in `SKILL.md`, credential/SSH/browser harvesting, pipe-to-shell installers, invisible bidi/zero-width chars, Base64 decode-and-execute |
 
 ---
 
@@ -128,7 +129,7 @@ flowchart LR
   Dev["Developer / CI / AI Agent"] --> CLI["CLI (src/cli.mjs)"]
   Dev --> MCP["Stdio MCP Server (src/mcp-server.mjs)"]
   Dev --> GHA["GitHub Action (action.yml)"]
-  CLI --> Skills["6 SKILL.md Playbooks"]
+  CLI --> Skills["7 SKILL.md Playbooks"]
   CLI --> Engine["Scanner Engine (src/scanner.mjs + src/rules.mjs)"]
   MCP --> Skills
   MCP --> Engine

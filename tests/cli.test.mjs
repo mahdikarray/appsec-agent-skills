@@ -15,11 +15,11 @@ function runCli(args, cwd = REPO_ROOT) {
   });
 }
 
-test('list --json returns all 6 skills with rule counts and CWEs', () => {
+test('list --json returns all 7 skills with rule counts and CWEs', () => {
   const res = runCli(['list', '--json']);
   assert.equal(res.status, 0, res.stderr);
   const skills = JSON.parse(res.stdout);
-  assert.equal(skills.length, 6);
+  assert.equal(skills.length, 7);
   for (const slug of SKILL_SLUGS) {
     const entry = skills.find((s) => s.slug === slug);
     assert.ok(entry, `Missing skill ${slug}`);
@@ -105,7 +105,7 @@ test('scan --exclude skips specified files cleanly', () => {
     'scan',
     'fixtures/vulnerable',
     '--exclude',
-    'iam.json,rls.sql,rls-query.mjs,ssrf.mjs,jwt.mjs,cors.mjs,owasp.mjs',
+    'iam.json,rls.sql,rls-query.mjs,ssrf.mjs,jwt.mjs,cors.mjs,owasp.mjs,SKILL.md',
     '--format',
     'json',
     '--fail-on',

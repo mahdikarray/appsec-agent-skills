@@ -14,6 +14,7 @@ export const SKILL_SLUGS = [
   'jwt-key-rollover-audit',
   'cors-csrf-cookie-audit',
   'owasp-node-sec-audit',
+  'agent-skill-supplychain-audit',
 ];
 
 /**

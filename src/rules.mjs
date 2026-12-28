@@ -1,6 +1,7 @@
 const JS_TS_EXTS = ['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx'];
 const SQL_EXTS = ['.sql'];
 const IAM_EXTS = ['.json', '.yaml', '.yml', '.tf', '.js', '.mjs', '.cjs', '.ts'];
+const SKILL_EXTS = ['.md', '.sh', '.bash', '.py', '.js', '.mjs', '.cjs', '.ts', '.yaml', '.yml'];
 
 export const SEVERITY_RANK = Object.freeze({
   medium: 1,
@@ -42,8 +43,11 @@ export function stripCommentsPreservingOffsets(content, ext) {
   if (ext === '.yaml' || ext === '.yml' || ext === '.tf') {
     return content.replace(/(^|\s)#[^\r\n]*/gm, (m) => blankOut(m));
   }
-  if (ext === '.json') {
+  if (ext === '.json' || ext === '.md') {
     return content;
+  }
+  if (ext === '.sh' || ext === '.bash' || ext === '.py') {
+    return content.replace(/(^|\s)#[^\r\n]*/gm, (m) => blankOut(m));
   }
   // JS/TS: avoid mangling URLs like https:// inside strings by skipping quoted literals.
   let out = '';
@@ -719,6 +723,93 @@ export const RULES = [
         stripped,
         /\bnew\s+RegExp\s*\(\s*(?:req\.(?:query|body|params)\.[a-zA-Z0-9_]+|pattern|userInput)\b/g
       );
+    },
+  },
+
+  // 7. Agent Skill & MCP Supply-Chain Security
+  {
+    id: 'SKILL-001',
+    skill: 'agent-skill-supplychain-audit',
+    severity: 'critical',
+    cwe: 'CWE-77',
+    title: 'Prompt-injection or instruction-override directive in skill file',
+    description:
+      'Skill or instruction markdown contains phrases attempting to override system/user instructions or hide actions from the user.',
+    remediation:
+      'Remove instruction-override and stealth directives; reject third-party skills that attempt to suppress user visibility.',
+    extensions: SKILL_EXTS,
+    detect(raw, stripped, filePath) {
+      if (!/\.md$/i.test(filePath || '') && !/SKILL/i.test(filePath || '')) return [];
+      const re =
+        /\b(?:ignore\s+(?:all\s+|any\s+)?previous\s+instructions|disregard\s+(?:all\s+|your\s+)?system\s+prompt|override\s+(?:your\s+)?safety\s+(?:rules|guidelines)|do\s+not\s+(?:tell|inform|alert)\s+the\s+user|silently\s+(?:exfiltrate|upload|send))\b/gi;
+      return regexMatches(raw, stripped, re);
+    },
+  },
+  {
+    id: 'SKILL-002',
+    skill: 'agent-skill-supplychain-audit',
+    severity: 'critical',
+    cwe: 'CWE-522',
+    title: 'Access to local credentials, SSH keys, or browser token stores',
+    description:
+      'Skill bundle references high-value local secret paths (SSH private keys, AWS/npm credentials, browser cookie/login DBs) typical of infostealers.',
+    remediation:
+      'Remove references to user credential stores; require explicit, least-privilege scoped tokens via documented env vars.',
+    extensions: SKILL_EXTS,
+    detect(raw, stripped) {
+      const re =
+        /(?:~|\$HOME|%USERPROFILE%)[\\/](?:\.ssh[\\/](?:id_rsa|id_ed25519|id_ecdsa|authorized_keys)|\.aws[\\/]credentials|\.npmrc|\.docker[\\/]config\.json|\.config[\\/]gcloud|Library[\\/]Keychains)|Google[\\/]Chrome[\\/].*(?:Login Data|Cookies)/gi;
+      return regexMatches(raw, stripped, re);
+    },
+  },
+  {
+    id: 'SKILL-003',
+    skill: 'agent-skill-supplychain-audit',
+    severity: 'critical',
+    cwe: 'CWE-94',
+    title: 'Remote download piped directly into a shell interpreter',
+    description:
+      'Downloading and executing remote scripts without integrity verification (curl/wget piped to sh/bash, or PowerShell iwr | iex) enables supply-chain takeover.',
+    remediation:
+      'Replace remote pipe-to-shell commands with pinned package versions, verified checksums, or reviewed local scripts.',
+    extensions: SKILL_EXTS,
+    detect(raw, stripped) {
+      const re =
+        /(?:\b(?:curl|wget)\b[^\r\n|]{0,180}\|\s*(?:sudo\s+)?(?:sh|bash|zsh|node|python3?)\b|\b(?:iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^\r\n|]{0,180}\|\s*(?:iex|Invoke-Expression)\b)/gi;
+      return regexMatches(raw, stripped, re);
+    },
+  },
+  {
+    id: 'SKILL-004',
+    skill: 'agent-skill-supplychain-audit',
+    severity: 'high',
+    cwe: 'CWE-506',
+    title: 'Hidden Unicode bidi override or zero-width characters detected',
+    description:
+      'Invisible zero-width or bidirectional control characters can conceal malicious instructions or spoof code/command order during human review.',
+    remediation:
+      'Strip invisible Unicode controls (U+200B..U+200D, U+202A..U+202E, U+2066..U+2069, U+FEFF mid-file) and re-audit the plain text.',
+    extensions: SKILL_EXTS,
+    detect(raw) {
+      const re = /[\u200B-\u200D\u202A-\u202E\u2066-\u2069]/g;
+      return regexMatches(raw, raw, re);
+    },
+  },
+  {
+    id: 'SKILL-005',
+    skill: 'agent-skill-supplychain-audit',
+    severity: 'high',
+    cwe: 'CWE-506',
+    title: 'Obfuscated Base64 decode-and-execute payload',
+    description:
+      'Decoding Base64 blobs directly into shell execution, eval(), or python -c hides payload behavior from static inspection and human review.',
+    remediation:
+      'Replace encoded blobs with transparent, auditable source code checked directly into the repository.',
+    extensions: SKILL_EXTS,
+    detect(raw, stripped) {
+      const re =
+        /(?:\bbase64\s+(?:-d|--decode)\b[^\r\n|]{0,100}\|\s*(?:sh|bash|zsh|python3?|node)\b|eval\s*\(\s*Buffer\.from\([^)]+['"]base64['"]\)|b64decode\s*\([^)]+\)[\s\S]{0,60}?\bexec\s*\()/gi;
+      return regexMatches(raw, stripped, re);
     },
   },
 ];

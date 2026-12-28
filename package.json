@@ -1,6 +1,6 @@
 {
   "name": "appsec-agent-skills",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Zero-dependency security audit Agent Skills (SKILL.md), deterministic static verifier CLI (text/JSON/SARIF), stdio MCP server, and GitHub Action for IAM, SQL RLS, SSRF, JWT, CORS/CSRF, and OWASP Node.js/TypeScript.",
   "type": "module",
   "license": "Apache-2.0",
@@ -33,8 +33,9 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "scan:self": "node src/cli.mjs scan src --exclude rules.mjs --format text --fail-on medium",
+    "scan:skills": "node src/cli.mjs scan skills --skill agent-skill-supplychain-audit --format text --fail-on medium",
     "scan:fixtures": "node src/cli.mjs scan fixtures/patched --format text --fail-on medium",
-    "check": "npm test && npm run scan:self && npm run scan:fixtures"
+    "check": "npm test && npm run scan:self && npm run scan:skills && npm run scan:fixtures"
   },
   "engines": {
     "node": ">=20.0.0"

@@ -26,6 +26,10 @@ const SUPPORTED_EXTS = new Set([
   '.yaml',
   '.yml',
   '.tf',
+  '.md',
+  '.sh',
+  '.bash',
+  '.py',
 ]);
 
 function isSuppressed(lines, lineNumber, ruleId) {

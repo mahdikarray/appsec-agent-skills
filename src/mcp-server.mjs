@@ -4,14 +4,14 @@ import { getSkill, listSkills, SKILL_SLUGS } from './skills.mjs';
 import { scanContent, scanPath } from './scanner.mjs';
 
 const SERVER_NAME = 'appsec-agent-skills';
-const SERVER_VERSION = '1.0.1';
+const SERVER_VERSION = '1.1.0';
 const DEFAULT_PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
   {
     name: 'list_security_skills',
     description:
-      'List all 6 AppSec audit Agent Skills with rule counts and CWE coverage.',
+      'List all 7 AppSec audit Agent Skills with rule counts and CWE coverage.',
     inputSchema: {
       type: 'object',
       properties: {},
