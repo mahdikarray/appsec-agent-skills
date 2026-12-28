@@ -1,6 +1,10 @@
 name: 'AppSec Agent Skills Scan'
-description: 'Run deterministic AppSec checks (IAM, SQL RLS, SSRF, JWT, CORS/CSRF, OWASP Node.js/TS) with zero dependencies and optional SARIF output.'
+description: 'Zero-dependency AppSec scanner (IAM, SQL RLS, SSRF, JWT, CORS/CSRF, OWASP Node.js/TS) with text, JSON, and SARIF output.'
 author: 'Mahdi Karray'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
 
 inputs:
   path:

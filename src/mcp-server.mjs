@@ -4,7 +4,7 @@ import { getSkill, listSkills, SKILL_SLUGS } from './skills.mjs';
 import { scanContent, scanPath } from './scanner.mjs';
 
 const SERVER_NAME = 'appsec-agent-skills';
-const SERVER_VERSION = '1.0.0';
+const SERVER_VERSION = '1.0.1';
 const DEFAULT_PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [

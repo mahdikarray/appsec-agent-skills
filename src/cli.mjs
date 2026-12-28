@@ -10,7 +10,7 @@ import {
 } from './scanner.mjs';
 import { startMcpServer } from './mcp-server.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 const INSTALL_TARGETS = {
   claude: '.claude/skills',

@@ -1,6 +1,6 @@
 {
   "name": "appsec-agent-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency security audit Agent Skills (SKILL.md), deterministic static verifier CLI (text/JSON/SARIF), stdio MCP server, and GitHub Action for IAM, SQL RLS, SSRF, JWT, CORS/CSRF, and OWASP Node.js/TypeScript.",
   "type": "module",
   "license": "Apache-2.0",
